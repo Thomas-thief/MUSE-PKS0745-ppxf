@@ -397,8 +397,10 @@ class read_data_cube:
             self.cube, self.header = cut_cube_simple(self.cube, self.header, rango_y, rango_x)
             self.cubevar, _ = cut_cube_simple(self.cubevar, self.header, rango_y, rango_x)
         
-        self.name = filename-".fits"
+        self.name = filename.removesuffix(".fits")
         self.outfolder = f"./maps_{self.name}/"
+        if not os.path.exists(self.outfolder):
+            os.mkdir(self.outfolder)
 
         if not os.path.exists(self.outfolder+"fit_gas/"):
             os.mkdir(self.outfolder+"fit_gas/")

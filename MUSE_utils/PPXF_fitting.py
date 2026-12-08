@@ -752,22 +752,6 @@ class GasKinematicsFitter:
         vmap_err = np.zeros(npix)
         sigmap_err = np.zeros(npix)
 
-        # f_list = np.full(npix, 0)
-        # for i in range(npix):
-        #     local_idxs = [j for j,g in enumerate(self.gas_names_all[i])
-        #                     if g.startswith(line_name)]
-        #     if len(local_idxs)==0:
-        #         continue
-        #     for j in local_idxs:
-        #         tpl_idx = 1+j
-        #         kin = self.component[i][tpl_idx]
-        #         if kin not in self.active_comps[i]:
-        #             continue
-        #         print(f"Flujo[{i}][{j}] {self.fluxes[i][j]}")
-        #         f_list[i] += self.fluxes[i][j]
-
-        # weightmap_total = f_list/np.sum(f_list)
-
         for i in range(npix):
             local_idxs = [j for j,g in enumerate(self.gas_names_all[i])
                           if g.startswith(line_name)]
@@ -1148,29 +1132,27 @@ class GasKinematicsFitter:
         total_mask = mask_vel | (mask_snr | mask_sigma)
 
         # Aplicar máscara al mapa
-        clipped_map = np.where(total_mask, 0, value_map)
+        clipped_map = np.where(total_mask, np.nan, value_map)
         return clipped_map
 
     @staticmethod
-    def Clip_maps(objeto = True, wave_map = True, use_weighted = ["Halpha"], name_fits_properties="MUSE_PKS0745_properties.fits", min_vel_err=22, min_sigma_err=22, max_snr=10):
-        if wave_map == True and objeto == True:
-            gas_names_global = objeto.gas_names_all[0]
-            wavelength_map = objeto.build_wavelength_map(gas_names_global)
-        else:
-            wavelength_map = wave_map 
-            # USAR PARA CUANDO NO ESTE EL OBJETO CARGADO FIT_GAS
-            #{'Hbeta': np.float64(4861.33297684225), 
-            # 'Halpha': np.float64(6562.8190214441065), 
-            # '[SII]6716': np.float64(6716.439708128853), 
-            # '[SII]6731': np.float64(6730.815840542734), 
-            # 'HeII4687': np.float64(4685.703527762145), 
-            # 'HeI5876': np.float64(5875.614442651756), 
-            # '[NII]5755': np.float64(5753.404160629015), 
-            # '[NI]5198': np.float64(5196.452876247093), 
-            # '[NI]5200': np.float64(5198.812247803875), 
-            # '[OIII]5007_d': np.float64(5006.843330296288), 
-            # '[OI]6300_d': np.float64(6300.297553341503), 
-            # '[NII]6583_d': np.float64(6583.452474108442)}
+    def Clip_maps(wave_map = None, use_weighted = ["Halpha"], name_fits_properties="MUSE_PKS0745_properties.fits", min_vel_err=22, min_sigma_err=22, max_snr=10):
+        if wave_map == None:
+            wavelength_map = {'Hbeta': np.float64(4861.33297684225), 
+            'Halpha': np.float64(6562.8190214441065), 
+            '[SII]6716': np.float64(6716.439708128853), 
+            '[SII]6731': np.float64(6730.815840542734), 
+            'HeII4687': np.float64(4685.703527762145), 
+            'HeI5876': np.float64(5875.614442651756), 
+            '[NII]5755': np.float64(5753.404160629015), 
+            '[NI]5198': np.float64(5196.452876247093), 
+            '[NI]5200': np.float64(5198.812247803875), 
+            '[OIII]5007_d': np.float64(5006.843330296288), 
+            '[OI]6300_d': np.float64(6300.297553341503), 
+            '[NII]6583_d': np.float64(6583.452474108442)}
+        else: 
+            wavelength_map = wave_map
+
         with fits.open(name_fits_properties) as hdu:
             nx = hdu["chi_2"].header["NAXIS1"]
             ny = hdu["chi_2"].header["NAXIS2"]
@@ -1201,8 +1183,8 @@ class GasKinematicsFitter:
             map_vel_gas_clipped = GasKinematicsFitter.clip_map_velocity_gas(vel, vel_err, flux, flux_err, min_vel_err,max_snr)
             map_sigma_gas_clipped = GasKinematicsFitter.clip_map_sigma_gas(sigma, sigma_err, flux, flux_err, min_sigma_err,max_snr)
 
-            GasKinematicsFitter._save_fits([map_gas_clipped.reshape(nx, ny), map_vel_gas_clipped.reshape(nx, ny),
+            GasKinematicsFitter._save_fits(self=GasKinematicsFitter, datas = [map_gas_clipped.reshape(nx, ny), map_vel_gas_clipped.reshape(nx, ny),
                               map_sigma_gas_clipped.reshape(nx, ny)], 
-                            [f"{line_name}_map_flux_clipped", f"{line_name}_map_vel_clipped",
+                             names_comp = [f"{line_name}_map_flux_clipped", f"{line_name}_map_vel_clipped",
                              f"{line_name}_map_sigma_clipped"], outfolder=name_fits_properties)
             
