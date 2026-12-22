@@ -288,20 +288,20 @@ class stellar_kinematics:
         y_arcsec = (s.y - np.mean(s.y)) * 3600
 
         pixelsize = abs(CD1_1) * 3600  # = 0.2 arcsec, use this instead of hardcoding 0.1
-        plt.subplots(1, 2, figsize=(16, 8))
-        plt.subplots_adjust(wspace=0.5)
+        # plt.subplots(1, 2, figsize=(16, 8))
+        # plt.subplots_adjust(wspace=0.5)
 
-        plt.subplot(121)
-        display_bins(x_arcsec, y_arcsec, bin_num, self.velbin, colorbar=1, label='V (km/s)', pixelsize=pixelsize)
-        #plt.tricontour(s.x, s.y, -2.5*np.log10(signal/np.max(signal).ravel()), levels=np.arange(20));  # 1 mag contours
+        # plt.subplot(121)
+        # display_bins(x_arcsec, y_arcsec, bin_num, self.velbin, colorbar=1, label='V (km/s)', pixelsize=pixelsize)
+        # #plt.tricontour(s.x, s.y, -2.5*np.log10(signal/np.max(signal).ravel()), levels=np.arange(20));  # 1 mag contours
 
-        plt.subplot(122)
-        #sigbin = np.array(replace_invalid(noise,np.nanmean(sigbin)))
-        display_bins(x_arcsec, y_arcsec, bin_num, self.sigbin, colorbar=1, cmap='inferno', label='Vsigma (yr)', pixelsize=pixelsize)
-        #plt.tricontour(s.x, s.y, -2.5*np.log10(signal/np.max(signal).ravel()), levels=np.arange(20));  # 1 mag contours
+        # plt.subplot(122)
+        # #sigbin = np.array(replace_invalid(noise,np.nanmean(sigbin)))
+        # display_bins(x_arcsec, y_arcsec, bin_num, self.sigbin, colorbar=1, cmap='inferno', label='Vsigma (yr)', pixelsize=pixelsize)
+        # #plt.tricontour(s.x, s.y, -2.5*np.log10(signal/np.max(signal).ravel()), levels=np.arange(20));  # 1 mag contours
 
-        plt.tight_layout()
-        plt.show()
+        # plt.tight_layout()
+        # plt.show()
 
     def save_stellar_maps(self, prefix="stars_"):
         """
